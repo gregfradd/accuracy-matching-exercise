@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matching / Sorting Exercise – The Accuracy People</title>
+
+    <style>
+        body {
+            font-family: Gill Sans Nova, Arial, sans-serif;
+            background-color: #8494a9;
+            color: #000136;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .logo {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .logo img {
+            height: 50px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .items, .category {
+            width: 300px;
+            min-height: 500px;
+            padding: 10px;
+            border: 2px solid #000136;
+            border-radius: 10px;
+            background-color: #ffffff;
+            overflow-y: auto;
+        }
+
+        .category h3 {
+            margin: 0 0 5px 0;
+        }
+
+        .category small {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .item {
+            padding: 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            color: #ffffff;
+            cursor: grab;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+
+        .correct {
+            background-color: #2e8b57 !important;
+        }
+
+        .incorrect {
+            background-color: #b22222 !important;
+            animation: wobble 0.3s ease-in-out;
+        }
+
+        @keyframes wobble {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-4px); }
+            100% { transform: translateX(0); }
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 0 5px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background-color: #2e1c46;
+            color: #ffffff;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+
+
+<h2>Accuracy Sorting Exercise</h2>
+<p style="text-align: center;">Drag each item into the category it best belongs to, then select <strong>Check answers</strong>.</p>
+
+
+<div class="container">
+
+    <div id="items" class="items"></div>
+
+    <div id="essential" class="category" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <h3>Essential</h3>
+        <small>Data or key information is incorrect or missing</small>
+    </div>
+
+    <div id="effective" class="category" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <h3>Effective</h3>
+        <small>Messages are confusing, ambiguous or hard to understand</small>
+    </div>
+
+    <div id="exemplary" class="category" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <h3>Exemplary</h3>
+        <small>Errors in spelling, grammar or punctuation</small>
+    </div>
+
+</div>
+
+<div class="controls">
+    <button onclick="checkAnswers()">Check answers</button>
+    <button onclick="resetGame()">Reset</button>
+</div>
+
+<footer>
+    &copy; GSF Training Ltd, t/as The Accuracy People, 2025
+</footer>
+
+<script>
+    const itemsData = [
+        { id: "i1", text: "29th February 2027", category: "essential" },
+        { id: "i2", text: "2 items at £43.95 each = £78.90", category: "essential" },
+        { id: "i3", text: "Please call me on [INSERT PHONE NUMBER]", category: "essential" },
+        { id: "i4", text: "Please ensure that the payment (total $345.97) is made in Euros as agreed.", category: "essential" },
+        { id: "i5", text: "Please visit our website at www.theaccuracypeople,co,uk", category: "essential" },
+
+        { id: "i6", text: "There are 3 options available:<br>(i) Option 1<br>(B) Option 2<br>(3) Option D", category: "effective" },
+        { id: "i7", text: "This document is really confusing, and, to be quite honest, I can really understand it.", category: "effective" },
+        { id: "i8", text: "Having inspected your car, I can confirm that the convalvulating flibbet has seized, which is atypical for a motor vehicle of this age. To rectify this unfortunate situation I recommend that we undertake a replacementisation of both the flibbet and the accompanying juxtalisaters.", category: "effective" },
+        { id: "i9", text: "Unfortunately the red is no longer available, you can only have it in blue, yellow or red.", category: "effective" },
+        { id: "i10", text: "My sister took her pet gerbil to the vet, who had been ill for some time, and she ended up getting put to sleep 😞 #gutted", category: "effective" },
+
+        { id: "i11", text: "We are definately meeting tomorrow afternoon", category: "exemplary" },
+        { id: "i12", text: "Please could you return the enclosed form to myself?", category: "exemplary" },
+        { id: "i13", text: "Its hard to believe the number of pedant’s around these days. Their everywhere 😠", category: "exemplary" },
+        { id: "i14", text: "Thank you for your patients – it’s been a long weight", category: "exemplary" },
+        { id: "i15", text: "“May The Froce Be With You”", category: "exemplary" }
+    ];
+
+    const colours = ["#8494a9", "#2e1c46", "#e5a216"];
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function loadItems() {
+        const container = document.getElementById("items");
+        container.innerHTML = "";
+
+        shuffle([...itemsData]).forEach((item, index) => {
+            const div = document.createElement("div");
+            div.className = "item";
+            div.id = item.id;
+            div.draggable = true;
+            div.style.backgroundColor = colours[index % colours.length];
+            div.innerHTML = item.text;
+            div.addEventListener("dragstart", drag);
+            container.appendChild(div);
+        });
+    }
+
+    function allowDrop(e) {
+        e.preventDefault();
+    }
+
+    function drag(e) {
+        e.dataTransfer.setData("text", e.target.id);
+    }
+
+    function drop(e) {
+        e.preventDefault();
+        const data = e.dataTransfer.getData("text");
+        const item = document.getElementById(data);
+        if (e.currentTarget.classList.contains("category")) {
+            e.currentTarget.appendChild(item);
+        }
+    }
+
+    function checkAnswers() {
+        document.querySelectorAll('.item').forEach(el => {
+            const parentId = el.parentElement.id;
+            const correct = itemsData.find(i => i.id === el.id).category;
+
+            el.classList.remove("correct", "incorrect");
+
+            if (parentId === correct) {
+                el.classList.add("correct");
+                el.innerHTML = itemsData.find(i => i.id === el.id).text + " 👍";
+            } else {
+                el.classList.add("incorrect");
+                el.innerHTML = itemsData.find(i => i.id === el.id).text + " 🤔";
+            }
+        });
+    }
+
+    function resetGame() {
+        document.querySelectorAll('.category').forEach(cat => cat.querySelectorAll('.item').forEach(i => document.getElementById('items').appendChild(i)));
+        loadItems();
+    }
+
+    document.addEventListener("DOMContentLoaded", loadItems);
+</script>
+
+</body>
+</html>
